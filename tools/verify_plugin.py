@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prg", type=pathlib.Path, nargs="?", default=ROOT.parent / "kabutocrunch/game.prg")
     parser.add_argument("--kickass-jar", type=pathlib.Path, default=ROOT / "KickAss.jar")
-    parser.add_argument("--plugin-jar", type=pathlib.Path, default=ROOT / "target/tscrunch-kickass-plugin-1.0.1.jar")
+    parser.add_argument("--plugin-jar", type=pathlib.Path, default=ROOT / "target/tscrunch-kickass-plugin-1.4.0.jar")
     args = parser.parse_args()
     prg = args.prg.resolve()
     data = prg.read_bytes()

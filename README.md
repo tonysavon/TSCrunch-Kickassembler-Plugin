@@ -13,11 +13,14 @@ https://github.com/tonysavon/TSCrunch
 - Regular crunching, in-place crunching, and SFX output
 - Segment modifier and .modify usage styles
 
-The parser uses the same cycle-aware cost model as the standalone C, Go and
-Java encoders: packed size takes priority, then estimated 6502 decoder cycles
-select between equal-size parses. The compressed format and assembly decoders
-are unchanged. Across the six-game TSCrunch benchmark, packed size remains
-150,888 bytes and the extreme decoder runs 0.49% faster.
+Plugin 1.4.0 uses the TSCrunch 1.4 match search and reads candidate rows
+directly to reduce memory use. **Repack raw and in-place assets and use the
+matching 1.4 decoders.** Standalone streams omit the zero-run header.
+`$80` copies 128 literal bytes and `$81` writes 256 zeros. SFX tries
+literal limits of 31, 48, 80 and 96 and patches the existing loader for the
+smallest result. This adds compression time without increasing loader size.
+The updated 6502 decoders in `asm/` use 199 bytes for regular,
+177 for small and 243 for extreme in standard mode.
 
 ## Install
 
@@ -32,7 +35,7 @@ Copy the built plugin jar into your KickAssembler classpath and load it:
 From the command line, include the plugin jar on the KickAssembler classpath:
 
 ```
-java -cp "kickass.jar;tscrunch-kickass-plugin-1.0.1.jar" cml.kickass.KickAssembler yourfile.asm
+java -cp "kickass.jar;tscrunch-kickass-plugin-1.4.0.jar" cml.kickass.KickAssembler yourfile.asm
 ```
 
 Adjust paths as needed if your jar or `KickAss.jar` live elsewhere.
