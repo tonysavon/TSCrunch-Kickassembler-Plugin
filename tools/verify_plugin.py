@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify the built plugin through KickAssembler in raw, inplace and SFX modes."""
 import argparse
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -19,17 +20,21 @@ def main():
     parser.add_argument("prg", type=pathlib.Path, nargs="?", default=ROOT.parent / "kabutocrunch/game.prg")
     parser.add_argument("--kickass-jar", type=pathlib.Path, default=ROOT / "KickAss.jar")
     parser.add_argument("--plugin-jar", type=pathlib.Path, default=ROOT / "target/tscrunch-kickass-plugin-1.4.0.jar")
+    parser.add_argument("--encoder", help="compare against a standalone TSCrunch 1.4 executable")
     args = parser.parse_args()
+    encoder = [args.encoder] if args.encoder else [
+        "java", "-cp", args.plugin_jar.resolve(), "tscrunch.TSCrunch"
+    ]
     prg = args.prg.resolve()
     data = prg.read_bytes()
     address = int.from_bytes(data[:2], "little")
-    classpath = str(args.kickass_jar.resolve()) + (";" if __import__("os").name == "nt" else ":") + str(args.plugin_jar.resolve())
+    classpath = str(args.kickass_jar.resolve()) + os.pathsep + str(args.plugin_jar.resolve())
     with tempfile.TemporaryDirectory(prefix="tscrunch-plugin-test-") as temp_name:
         temp = pathlib.Path(temp_name)
         for mode in ("raw", "inplace", "sfx"):
             expected = temp / "expected.bin"
             flags = {"raw": ["-p"], "inplace": ["-i"], "sfx": ["-x", f"0x{address:04x}"]}[mode]
-            run(["java", "-cp", args.plugin_jar.resolve(), "tscrunch.TSCrunch", "-q", *flags, prg, expected])
+            run([*encoder, "-q", *flags, prg, expected])
             expected_bytes = expected.read_bytes()
             start = 0x0200 if mode == "raw" else int.from_bytes(expected_bytes[:2], "little")
             options = {"raw": "", "inplace": "true, false", "sfx": f"false, true, ${address:04x}"}[mode]

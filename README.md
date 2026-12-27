@@ -19,12 +19,25 @@ matching 1.4 decoders.** Standalone streams omit the zero-run header.
 `$80` copies 128 literal bytes and `$81` writes 256 zeros. SFX tries
 literal limits of 31, 48, 80 and 96 and patches the existing loader for the
 smallest result. This adds compression time without increasing loader size.
-The updated 6502 decoders in `asm/` use 199 bytes for regular,
-177 for small and 243 for extreme in standard mode.
+
+## Choosing a 6502 decoder
+
+All three decoders read the same raw stream produced by `.modify TS()`.
+The 46,911-byte Chopper Command payload packs to 12,499 bytes.
+
+| Decoder | Code bytes | Decode cycles | Cycles per byte |
+|---|---:|---:|---:|
+| [Regular](asm/decrunch.asm) | 199 | 754,642 | 16.09 |
+| [Small](asm/decrunch_small.asm) | 177 | 776,846 | 16.56 |
+| [Extreme](asm/decrunch_extreme.asm) | 243 | 708,709 | 15.11 |
+
+The [Chopper Command benchmark](https://github.com/tonysavon/TSCrunch#chopper-command)
+measures NMOS 6502 cycles at `$0214`, including pointer setup, call and return.
+For in-place output, define `INPLACE` before importing the decoder.
 
 ## Install
 
-Copy the built plugin jar into your KickAssembler classpath and load it:
+Add the [1.4.0 plugin JAR](https://github.com/tonysavon/TSCrunch-Kickassembler-Plugin/releases/tag/1.4.0) to your KickAssembler classpath and load it:
 
 ```
 .plugin "tscrunch.kickass.CruncherPlugins"
@@ -210,6 +223,9 @@ To check the built archive through KickAssembler in raw, in-place and SFX modes:
 ```
 python tools/verify_plugin.py path/to/game.prg
 ```
+
+To compare all three modes byte for byte with the installed TSCrunch 1.4 executable, run
+`python tools/verify_plugin.py path/to/game.prg --encoder tscrunch`.
 
 ## License
 
